@@ -1,0 +1,45 @@
+name: Verify the published mechanical plate
+on:
+  push:
+    branches: [plate-review]
+    paths:
+      - .github/workflows/plate-review.yml
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PLATE_URL: https://olgaiv39.github.io/advent-of-slop-05-pelican-on-a-bike/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - name: Verify the published page, metadata and social image
+        run: |
+          for attempt in $(seq 1 36); do
+            if curl -fsS "$PLATE_URL" -o "$RUNNER_TEMP/plate.html" \
+              && grep -Fq '<title>The Mechanical Pelican</title>' "$RUNNER_TEMP/plate.html" \
+              && curl -fsS "${PLATE_URL}preview.png" -o "$RUNNER_TEMP/preview.png" \
+              && test "$(git hash-object "$RUNNER_TEMP/preview.png")" = "024c6a02221b8bda368ff2cec15af65399f20d43"; then
+              break
+            fi
+            sleep 3
+          done
+          grep -F '<title>The Mechanical Pelican</title>' "$RUNNER_TEMP/plate.html"
+          test "$(git hash-object "$RUNNER_TEMP/preview.png")" = "024c6a02221b8bda368ff2cec15af65399f20d43"
+          node -e 'const p=require("fs").readFileSync(process.argv[1]); require("assert").deepStrictEqual([p.readUInt32BE(16),p.readUInt32BE(20)],[1200,630]);' "$RUNNER_TEMP/preview.png"
+          git fetch --depth=1 origin main
+          printf 'PUBLISHED_GIT_OBJECT='
+          git cat-file commit FETCH_HEAD | base64 -w0
+          printf '\n'
+      - name: Open and exercise the published page in Chrome
+        run: |
+          export PLATE_CHROME_PROFILE="$RUNNER_TEMP/chrome"
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --disable-background-networking --hide-scrollbars --remote-debugging-port=0 --user-data-dir="$PLATE_CHROME_PROFILE" about:blank >"$RUNNER_TEMP/chrome.log" 2>&1 &
+          trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+          node .github/plate-review.cjs || { cat "$RUNNER_TEMP/chrome.log"; exit 1; }
