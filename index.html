@@ -1,22 +1,100 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
-    <meta property="og:url" content="%VITE_SITE_URL%/" />
-    <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" src="./src/badge.ts"></script>
-    <script type="module" src="./src/main.ts"></script>
-  </head>
-  <body>
-    <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
-    <advent-badge day="1" name="Living fishtank"></advent-badge>
-    <main id="app"></main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Mechanical Pelican</title>
+  <meta name="description" content="An illustrated study of a pelican, a bicycle, and the improbable mechanics that put them in motion.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Mechanical Pelican">
+  <meta property="og:description" content="An Illustrated Study of Improbable Engineering">
+  <meta property="og:url" content="%VITE_SITE_URL%/">
+  <meta property="og:image" content="%VITE_SITE_URL%/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="module" src="./src/badge.ts"></script>
+  <script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+  <advent-badge day="5" name="Pelican on a Bike"></advent-badge>
+  <main>
+    <header class="masthead">
+      <div class="edition"><span>Transactions of the Society for Improbable Mechanics</span><span>Volume I · Folio 05</span></div>
+      <h1>The Mechanical Pelican</h1>
+      <p class="subtitle">An Illustrated Study of Improbable Engineering</p>
+    </header>
+
+    <section class="study" aria-label="Interactive engineering plate">
+      <div class="plate-bar">
+        <div class="plate-id"><span>PLATE V</span><i>Pelecanus velocipedes</i></div>
+        <div class="zoom" role="group" aria-label="Illustration zoom">
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-reset" aria-label="Reset illustration zoom">↺</button>
+        </div>
+        <div class="modes" role="group" aria-label="Illustration view">
+          <button type="button" data-mode="ride" aria-pressed="true">Ride</button>
+          <button type="button" data-mode="engineering" aria-pressed="false">Engineering</button>
+          <button type="button" data-mode="exploded" aria-pressed="false">Exploded view</button>
+        </div>
+      </div>
+      <div id="viewport" class="viewport" tabindex="0" aria-label="Illustration. When zoomed, use arrow keys to pan.">
+        <div id="art"></div>
+      </div>
+      <div id="inspection" class="inspection" hidden>
+        <div class="component-buttons" role="group" aria-label="Inspect a component"></div>
+        <p id="component-note" aria-live="polite"></p>
+      </div>
+      <div class="controls">
+        <div class="ride-controls">
+          <button type="button" id="play" class="play">Ride</button>
+          <label for="cadence" class="cadence-label">Pedalling
+            <input id="cadence" type="range" min="20" max="105" value="52">
+            <output id="setting" for="cadence">52 rpm</output>
+          </label>
+        </div>
+        <fieldset class="gears">
+          <legend>Gear</legend>
+          <div class="gear-buttons">
+            <label title="Climb, 42:28"><input type="radio" name="gear" value="0" aria-label="Gear I, Climb, 42 to 28"><span>I</span></label>
+            <label title="Tour, 42:21"><input type="radio" name="gear" value="1" aria-label="Gear II, Tour, 42 to 21" checked><span>II</span></label>
+            <label title="Sprint, 42:14"><input type="radio" name="gear" value="2" aria-label="Gear III, Sprint, 42 to 14"><span>III</span></label>
+          </div>
+        </fieldset>
+        <dl class="gauges">
+          <div><dt>Speed</dt><dd><span id="speed">0.0</span> <small>km/h</small></dd></div>
+          <div><dt>Cadence</dt><dd><span id="rpm">0</span> <small>rpm</small></dd></div>
+          <div><dt>Distance</dt><dd><span id="distance">0.00</span> <small>km</small></dd></div>
+        </dl>
+      </div>
+      <div class="plate-caption">
+        <p id="caption">Fig. 5. The touring arrangement, seen from the chain side.</p>
+        <button type="button" id="export-open" class="text-button">Download plate <span aria-hidden="true">↓</span></button>
+      </div>
+    </section>
+
+    <section class="field" aria-labelledby="field-title">
+      <header><span class="kicker">From the field notebook</span><h2 id="field-title">Notes on the rider</h2></header>
+      <div class="notes">
+        <article><svg viewBox="0 0 126 78" aria-hidden="true"><use href="#study-bill"/></svg><h3>The bill &amp; pouch</h3><p>The pouch strains water from a catch. On the road an empty pouch is preferable: a full one makes for lively steering.</p></article>
+        <article><svg viewBox="0 0 126 78" aria-hidden="true"><use href="#study-wing"/></svg><h3>The folded wing</h3><p>Long flight feathers overlap like roof tiles. The rider keeps them folded at cruising speed and makes small corrections at the shoulder.</p></article>
+        <article><svg viewBox="0 0 126 78" aria-hidden="true"><use href="#study-foot"/></svg><h3>The webbed foot</h3><p>All four toes share a web. A wide, shallow pedal stirrup supports it without requiring the rider to acquire cycling shoes.</p></article>
+      </div>
+    </section>
+    <footer><span>The Mechanical Pelican</span><span>Drawn in ink, measured in revolutions.</span></footer>
+  </main>
+
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <form method="dialog">
+      <button value="close" class="dialog-close" aria-label="Close download options">×</button>
+      <span class="kicker">Plate V</span>
+      <h2 id="export-title">Download the illustration</h2>
+      <p>Save the current pose and view as a 3300 × 1680 PNG.</p>
+      <label class="clean-option"><input id="clean" type="checkbox" checked> Clean plate without interface controls</label>
+      <button type="button" class="play" id="download">Save PNG</button>
+      <p id="export-status" role="status"></p>
+    </form>
+  </dialog>
+</body>
 </html>
