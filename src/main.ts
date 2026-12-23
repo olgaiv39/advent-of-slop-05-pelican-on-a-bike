@@ -429,6 +429,7 @@ function exportArtwork(clean: boolean): SVGSVGElement {
 download.addEventListener('click', async () => {
   download.disabled = true;
   exportStatus.textContent = 'Preparing PNG…';
+  const filename = `the-mechanical-pelican-${mode}.png`;
   let source = '';
   try {
     const svg = exportArtwork(byId<HTMLInputElement>('clean').checked);
@@ -448,7 +449,7 @@ download.addEventListener('click', async () => {
     const url = URL.createObjectURL(png);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `the-mechanical-pelican-${mode}.png`;
+    link.download = filename;
     document.body.append(link);
     link.click();
     link.remove();

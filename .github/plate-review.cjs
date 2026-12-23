@@ -78,10 +78,19 @@ async function browser() {
     assert.equal(await attr('advent-badge', 'name'), 'Pelican on a Bike');
   }
   try {
-    await view(1440, 1000);
+    await view(1440, 1080);
     await go();
     assert(await e('document.documentElement.scrollWidth <= innerWidth'));
     assert(await e('document.querySelector("advent-badge").shadowRoot.textContent.includes("Share")'));
+    assert(await e(`(() => {
+      const badge = document.querySelector('advent-badge').shadowRoot;
+      const button = badge.querySelector('.share');
+      button.click();
+      const links = [...badge.querySelectorAll('.menu a')].filter(link => !!link.href);
+      const ready = links.length === 4 && badge.querySelector('.menu button').textContent === 'Copy link';
+      button.click();
+      return ready;
+    })()`));
     await shot('screenshots/illustration.jpg');
     await click('[data-mode=engineering]');
     await click('.component-buttons button:nth-child(5)');
@@ -95,14 +104,14 @@ async function browser() {
     if (!process.env.PLATE_URL) {
       await view(1200, 630);
       await go();
-      await e(`document.head.insertAdjacentHTML('beforeend', '<style>main{width:924px;padding-top:12px}.masthead{padding-bottom:11px}.edition{justify-content:center}.edition span:last-child{display:none}h1{font-size:63px;margin-top:8px}.subtitle{font-size:19px;margin-top:6px}.plate-bar,.controls,.plate-caption,.zoom,.field,footer,advent-badge{display:none}.study{padding:5px}</style>')`);
+      await e(`document.head.insertAdjacentHTML('beforeend', '<style>html,body{overflow:hidden}main{width:924px;padding-top:12px}.masthead{padding-bottom:11px}.edition{justify-content:center}.edition span:last-child{display:none}h1{font-size:63px;margin-top:8px}.subtitle{font-size:19px;margin-top:6px}.plate-bar,.controls,.plate-caption,.zoom,.field,footer,advent-badge{display:none}.study{padding:5px}</style>')`);
       await shot('public/preview.png', 'png');
       const preview = await fs.readFile('public/preview.png');
       assert.equal(preview.readUInt32BE(16), 1200);
       assert.equal(preview.readUInt32BE(20), 630);
       console.log('Captured 1200 × 630 social preview.');
     }
-    await view(1440, 1000);
+    await view(1440, 1080);
     await go();
 
 

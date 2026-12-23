@@ -28,6 +28,11 @@
     <section class="study" aria-label="Interactive engineering plate">
       <div class="plate-bar">
         <div class="plate-id"><span>PLATE V</span><i>Pelecanus velocipedes</i></div>
+        <div class="zoom" role="group" aria-label="Illustration zoom">
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-reset" aria-label="Reset illustration zoom">↺</button>
+        </div>
         <div class="modes" role="group" aria-label="Illustration view">
           <button type="button" data-mode="ride" aria-pressed="true">Ride</button>
           <button type="button" data-mode="engineering" aria-pressed="false">Engineering</button>
@@ -36,11 +41,6 @@
       </div>
       <div id="viewport" class="viewport" tabindex="0" aria-label="Illustration. When zoomed, use arrow keys to pan.">
         <div id="art"></div>
-        <div class="zoom" role="group" aria-label="Illustration zoom">
-          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
-          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-          <button type="button" id="zoom-reset" aria-label="Reset illustration zoom">↺</button>
-        </div>
       </div>
       <div id="inspection" class="inspection" hidden>
         <div class="component-buttons" role="group" aria-label="Inspect a component"></div>

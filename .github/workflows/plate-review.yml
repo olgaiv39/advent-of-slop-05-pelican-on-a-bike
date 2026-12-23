@@ -28,7 +28,7 @@ jobs:
           cp -a dist/. "$RUNNER_TEMP/plate/advent-of-slop-05-pelican-on-a-bike/"
           python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/plate" &
           export PLATE_CHROME_PROFILE="$RUNNER_TEMP/chrome"
-          google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --disable-background-networking --remote-debugging-port=0 --user-data-dir="$PLATE_CHROME_PROFILE" about:blank >"$RUNNER_TEMP/chrome.log" 2>&1 &
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --disable-background-networking --hide-scrollbars --remote-debugging-port=0 --user-data-dir="$PLATE_CHROME_PROFILE" about:blank >"$RUNNER_TEMP/chrome.log" 2>&1 &
           trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
           node .github/plate-review.cjs || { cat "$RUNNER_TEMP/chrome.log"; exit 1; }
       - name: Publish screenshots to the review branch
