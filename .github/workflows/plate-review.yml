@@ -1,0 +1,40 @@
+name: Review the mechanical plate
+on:
+  push:
+    branches: [plate-review]
+    paths:
+      - src/**
+      - index.html
+      - .github/plate-review.cjs
+      - .github/workflows/plate-review.yml
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Test the production build in Chrome
+        run: |
+          mkdir -p "$RUNNER_TEMP/plate/advent-of-slop-05-pelican-on-a-bike"
+          cp -a dist/. "$RUNNER_TEMP/plate/advent-of-slop-05-pelican-on-a-bike/"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/plate" &
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --remote-debugging-port=9222 --user-data-dir="$RUNNER_TEMP/chrome" about:blank >"$RUNNER_TEMP/chrome.log" 2>&1 &
+          trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+          node .github/plate-review.cjs
+      - name: Publish screenshots to the review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add screenshots public/preview.png
+          git diff --cached --quiet && exit 0
+          git commit -m 'Capture the manuscript plate and interaction views'
+          git push origin HEAD:plate-review

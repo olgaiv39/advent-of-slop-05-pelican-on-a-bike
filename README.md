@@ -1,32 +1,26 @@
-# My Advent of AI Slop entry
+# The Mechanical Pelican
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+*An Illustrated Study of Improbable Engineering*
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+An interactive manuscript plate of a pelican riding a brass and olive bicycle. The drivetrain and rider are drawn in SVG. Pedal position drives the rider’s legs through two-bone inverse kinematics, while the selected gear sets road speed and wheel rotation.
 
-## Publishing
+[Open the live study](https://olgaiv39.github.io/advent-of-slop-05-pelican-on-a-bike/)
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+## Controls
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+- **Ride / Pause / Resume** starts and stops the rider. The Pedalling slider sets crank cadence.
+- **I, II, III** select 42:28, 42:21 and 42:14. The readouts show speed, cadence and accumulated distance.
+- **Engineering** reveals axes, joints and the active ratio. Select a numbered component below the drawing to inspect it.
+- **Exploded view** separates the major assemblies. Select Ride or Engineering to reassemble.
+- **+, −, ↺** zoom and reset the drawing. Drag to pan after zooming, use a pinch gesture to refine the zoom, or focus the plate and use the arrow keys, +, − and 0.
+- **Download plate** saves the current pose and view as a 3300 × 1680 PNG, with an optional strip showing controls and readouts.
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+The plate starts paused. The reduced-motion preference also removes the assembly transition.
 
-## More
+## Sources and production
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+The illustrations, texture and field notes were made for this page. The site uses the [Advent of AI Slop template](https://github.com/QuesmaOrg/advent-of-slop-template) for sharing and GitHub Pages publishing.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+Made with OpenAI GPT-6 in Codex. Token usage was unavailable in the session.
 
-```sh
-pnpm install
-pnpm dev      # http://localhost:5173/
-pnpm build
-```
+Run `pnpm install --frozen-lockfile`, then `pnpm dev` for local work or `pnpm build` for production.
