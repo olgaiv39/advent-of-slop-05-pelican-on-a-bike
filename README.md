@@ -6,6 +6,10 @@ An interactive manuscript plate of a pelican riding a brass and olive bicycle. T
 
 [Open the live study](https://olgaiv39.github.io/advent-of-slop-05-pelican-on-a-bike/)
 
+[![The pelican riding a brass and olive bicycle](screenshots/illustration.jpg)](https://olgaiv39.github.io/advent-of-slop-05-pelican-on-a-bike/)
+
+[Engineering view](screenshots/engineering.jpg) · [Exploded view](screenshots/exploded.jpg) · [Mobile layout](screenshots/mobile.jpg)
+
 ## Controls
 
 - **Ride / Pause / Resume** starts and stops the rider. The Pedalling slider sets crank cadence.
@@ -17,10 +21,16 @@ An interactive manuscript plate of a pelican riding a brass and olive bicycle. T
 
 The plate starts paused. The reduced-motion preference also removes the assembly transition.
 
-## Sources and production
+## How it was made
 
-The illustrations, texture and field notes were made for this page. The site uses the [Advent of AI Slop template](https://github.com/QuesmaOrg/advent-of-slop-template) for sharing and GitHub Pages publishing.
+The rider, bicycle and paper texture are drawn in the browser with SVG and TypeScript. The illustration and field notes were created for this project. The animation uses the crank angle to position each foot and solves for the knee position on every frame.
 
-Made with OpenAI GPT-6 in Codex. Token usage was unavailable in the session.
+Built with OpenAI GPT-6 in Codex. The original session did not report token usage.
 
-Run `pnpm install --frozen-lockfile`, then `pnpm dev` for local work or `pnpm build` for production.
+## Local development
+
+Run `pnpm install --frozen-lockfile`, then `pnpm dev`. Use `pnpm build` to type-check and build the static site in `dist/`.
+
+GitHub Actions publishes the site on pushes to `main`.
+
+[Advent of AI Slop · Day 5 · Pelican on a Bike](https://advent-of-slop.quesma.com/day/5/)
