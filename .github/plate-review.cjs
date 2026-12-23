@@ -15,7 +15,11 @@ async function eventually(fn, attempts = 50) {
 }
 
 async function browser() {
-  const tabs = await eventually(async () => (await fetch('http://127.0.0.1:9222/json/list')).json());
+  const port = await eventually(async () => {
+    const file = await fs.readFile(path.join(process.env.PLATE_CHROME_PROFILE, 'DevToolsActivePort'), 'utf8');
+    return file.split('\n')[0];
+  }, 250);
+  const tabs = await eventually(async () => (await fetch(`http://127.0.0.1:${port}/json/list`)).json(), 150);
   const ws = new WebSocket(tabs.find(tab => tab.type === 'page').webSocketDebuggerUrl);
   const pending = new Map();
   let next = 0;
@@ -79,6 +83,28 @@ async function browser() {
     assert(await e('document.documentElement.scrollWidth <= innerWidth'));
     assert(await e('document.querySelector("advent-badge").shadowRoot.textContent.includes("Share")'));
     await shot('screenshots/illustration.jpg');
+    await click('[data-mode=engineering]');
+    await click('.component-buttons button:nth-child(5)');
+    await shot('screenshots/engineering.jpg');
+    await click('[data-mode=exploded]');
+    await eventually(async () => (await attr('#front-wheel', 'transform')) === 'translate(107.00 6.00)');
+    await shot('screenshots/exploded.jpg');
+    await view(390, 844, true);
+    await go();
+    await shot('screenshots/mobile.jpg');
+    if (!process.env.PLATE_URL) {
+      await view(1200, 630);
+      await go();
+      await e(`document.head.insertAdjacentHTML('beforeend', '<style>main{width:924px;padding-top:12px}.masthead{padding-bottom:11px}.edition{justify-content:center}.edition span:last-child{display:none}h1{font-size:63px;margin-top:8px}.subtitle{font-size:19px;margin-top:6px}.plate-bar,.controls,.plate-caption,.zoom,.field,footer,advent-badge{display:none}.study{padding:5px}</style>')`);
+      await shot('public/preview.png', 'png');
+      const preview = await fs.readFile('public/preview.png');
+      assert.equal(preview.readUInt32BE(16), 1200);
+      assert.equal(preview.readUInt32BE(20), 630);
+      console.log('Captured 1200 × 630 social preview.');
+    }
+    await view(1440, 1000);
+    await go();
+
 
     await e(`document.querySelector('#cadence').value = '60'; document.querySelector('#cadence').dispatchEvent(new Event('input'))`);
     for (const [gear, ratio, speed] of [[0, 1.5, '11.4'], [1, 2, '15.3'], [2, 3, '22.9']]) {
@@ -123,11 +149,9 @@ async function browser() {
     await click('.component-buttons button:nth-child(5)');
     assert.equal(await attr('#axes', 'display'), 'inline');
     assert.match(await e('document.querySelector("#component-note").textContent'), /42-tooth/);
-    await shot('screenshots/engineering.jpg');
     await click('[data-mode=exploded]');
     await eventually(async () => (await attr('#front-wheel', 'transform')) === 'translate(107.00 6.00)');
     assert.equal(await e('document.querySelector("#play").disabled'), true);
-    await shot('screenshots/exploded.jpg');
     await call('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
     for (const [filename, clean] of [['the-mechanical-pelican-exploded.png', true], ['the-mechanical-pelican-engineering.png', false]]) {
       if (!clean) await click('[data-mode=engineering]');
@@ -148,7 +172,6 @@ async function browser() {
     await go();
     assert.equal(await e('document.documentElement.scrollWidth'), 390);
     assert(await e('document.querySelector("#plate").getBoundingClientRect().right <= innerWidth'));
-    await shot('screenshots/mobile.jpg');
     await click('#zoom-in');
     assert(await e('document.querySelector("#viewport").classList.contains("is-zoomed")'));
     const touch = await e(`(() => { const r = document.querySelector('#viewport').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
@@ -173,15 +196,5 @@ async function browser() {
     assert.deepEqual(issues, []);
     console.log('Desktop, mobile, touch pan, keyboard pan, reduced motion, exploded view and both PNG variants passed.');
 
-    if (!process.env.PLATE_URL) {
-      await view(1200, 630);
-      await go();
-      await e(`document.head.insertAdjacentHTML('beforeend', '<style>main{width:924px;padding-top:12px}.masthead{padding-bottom:11px}.edition{justify-content:center}.edition span:last-child{display:none}h1{font-size:63px;margin-top:8px}.subtitle{font-size:19px;margin-top:6px}.plate-bar,.controls,.plate-caption,.zoom,.field,footer,advent-badge{display:none}.study{padding:5px}</style>')`);
-      await shot('public/preview.png', 'png');
-      const preview = await fs.readFile('public/preview.png');
-      assert.equal(preview.readUInt32BE(16), 1200);
-      assert.equal(preview.readUInt32BE(20), 630);
-      console.log('Captured 1200 × 630 social preview.');
-    }
   } finally { ws.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
