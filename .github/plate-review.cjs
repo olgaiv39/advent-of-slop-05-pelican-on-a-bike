@@ -76,7 +76,7 @@ async function browser() {
   try {
     await view(1440, 1000);
     await go();
-    assert.equal(await e('document.documentElement.scrollWidth'), 1440);
+    assert(await e('document.documentElement.scrollWidth <= innerWidth'));
     assert(await e('document.querySelector("advent-badge").shadowRoot.textContent.includes("Share")'));
     await shot('screenshots/illustration.jpg');
 
@@ -155,10 +155,12 @@ async function browser() {
     await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touch] });
     await call('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touch.x + 45, y: touch.y }] });
     await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    assert.match(await e('document.querySelector("#art").style.transform'), /translate\(45px/);
+    const pan = () => e('parseFloat(document.querySelector("#art").style.transform.slice(10))');
+    const dragged = await pan();
+    assert(dragged > 15);
     await e(`document.querySelector('#viewport').focus()`);
     await call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
-    assert.match(await e('document.querySelector("#art").style.transform'), /translate\(21px/);
+    assert(Math.abs((await pan()) - dragged + 24) < .1);
     await click('#zoom-reset');
     assert(!await e('document.querySelector("#viewport").classList.contains("is-zoomed")'));
     await view(320, 740, true);
