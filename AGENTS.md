@@ -19,6 +19,8 @@ Preserve the title, description, Open Graph metadata and the `src/badge.ts` scri
 
 Document external assets and data with source links in README.md. Keep the model, agent and available token usage in the production notes.
 
-## Publishing
+## Review and publication
 
-Push to `main` after the build passes. GitHub Pages uses GitHub Actions via `.github/workflows/pages.yml`. Verify the [published illustration](https://olgaiv39.github.io/advent-of-slop-05-pelican-on-a-bike/) after deployment. The owner handles calendar submission.
+Open one focused pull request from the task branch. Run the build and the checks listed in [development](docs/development.md). Keep QA captures in Actions artifacts. Use the existing task branch for fixes and validation.
+
+The repository owner reviews, merges and decides whether to remove branches. GitHub Pages builds and verifies releases from main through `.github/workflows/pages.yml`.
