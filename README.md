@@ -34,3 +34,7 @@ Run `pnpm install --frozen-lockfile`, then `pnpm dev`. Use `pnpm build` to type-
 GitHub Actions publishes the site on pushes to `main`.
 
 [Advent of AI Slop · Day 5 · Pelican on a Bike](https://advent-of-slop.quesma.com/day/5/)
+
+## Docker
+
+Run `docker compose up --build` to serve the production build locally. See the [Docker guide](docs/docker.md) for the port, development and validation commands.
