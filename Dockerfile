@@ -33,7 +33,7 @@ CMD ["sh", "docker/test.sh"]
 
 FROM nginx/nginx-unprivileged:1.30.9-alpine@sha256:b21a4fb0c5ab736b3f6f6f268d1b99880a1e5b3d45bab58791280ec317aaa25d AS production
 COPY docker/nginx.conf /etc/nginx/nginx.conf
-COPY --from=build /workspace/dist/ /usr/share/nginx/html/
+COPY --from=build /workspace/dist/ /srv/site/
 USER 101:101
 EXPOSE 8080
 STOPSIGNAL SIGQUIT
