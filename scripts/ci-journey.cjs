@@ -22,8 +22,10 @@ module.exports = async ({page,assert})=>{
   }
   await page.clock.runFor(2800);
   assert.equal(await page.locator('#rpm').textContent(),'60');
-  assert.equal(await page.locator('#front-wheel-spin').getAttribute('transform'),
-    await page.locator('#rear-wheel-spin').getAttribute('transform'));
+  const wheels = await page.evaluate(() => ['front', 'rear'].map(side =>
+    document.getElementById(side + '-wheel-spin').getAttribute('transform')));
+  assert.match(wheels[0], /^rotate\(-?[\d.]+\)$/);
+  assert.equal(wheels[0], wheels[1]);
   await play.click();
   assert.equal(await play.textContent(),'Resume');
   assert.equal(await page.locator('#speed').textContent(),'0.0');
