@@ -31,6 +31,8 @@ Built with OpenAI GPT-6 in Codex. The original session did not report token usag
 
 Run `pnpm install --frozen-lockfile`, then `pnpm dev`. Use `pnpm build` to type-check and build the static site in `dist/`.
 
+Run `pnpm test` for the numerical checks. The [mechanics notes](docs/mechanics.md) describe the model and its tolerances.
+
 GitHub Actions publishes the site on pushes to `main`.
 
 [Advent of AI Slop · Day 5 · Pelican on a Bike](https://advent-of-slop.quesma.com/day/5/)

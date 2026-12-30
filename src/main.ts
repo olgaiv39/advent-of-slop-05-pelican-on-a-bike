@@ -1,7 +1,9 @@
 import './style.css';
-import { artwork, cog, components, crank, crankLength, front, height, rear, ringRadius, width } from './art';
-
-type Point = { x: number; y: number };
+import { artwork, cog, components, crank, crankLength, height, rear, ringRadius, width } from './art';
+import {
+  add, advanceDrive, chainDashes, chainRoute, circumference, clamp, driveMoving, frameStep, frontTeeth, gearRatio, gears,
+  initialDrive, length, nextSeparation, rearRadius, riderPose, scale, shiftDrive, speedKmh, sub, tau, type Point,
+} from './mechanics';
 type Mode = 'ride' | 'engineering' | 'exploded';
 
 const byId = <T extends HTMLElement | SVGElement = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
@@ -24,11 +26,7 @@ const caption = byId('caption');
 const componentNote = byId('component-note');
 const inspection = byId('inspection');
 
-const gears = [28, 21, 14] as const;
 const gearNames = ['Climb', 'Tour', 'Sprint'] as const;
-const circumference = 2.12;
-const tau = 2 * Math.PI;
-const pitch = tau * ringRadius / 42;
 
 let gear = 1;
 let teeth: number = gears[gear]!;
@@ -36,13 +34,8 @@ let cadence = Number(input.value);
 let mode: Mode = 'ride';
 let running = false;
 let selected = -1;
-let phase = -1.08;
-let wheelAngle = .19;
-let sprocketAngle = -.15;
-let chainTravel = 0;
+let drive = initialDrive();
 let chainLength = 1;
-let meters = 0;
-let time = 0;
 let separation = 0;
 let lastFrame = 0;
 let frame = 0;
@@ -54,55 +47,22 @@ const set = (id: string, key: string, value: string) => node(id).setAttribute(ke
 const translate = (id: string, x: number, y: number) => set(id, 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
 const rotate = (id: string, radians: number) => set(id, 'transform', `rotate(${(radians * 180 / Math.PI).toFixed(3)})`);
 const xy = ({ x, y }: Point) => `${x.toFixed(3)} ${y.toFixed(3)}`;
-const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
-const length = (p: Point) => Math.hypot(p.x, p.y);
-const add = (a: Point, b: Point) => ({ x: a.x + b.x, y: a.y + b.y });
-const sub = (a: Point, b: Point) => ({ x: a.x - b.x, y: a.y - b.y });
-const scale = (p: Point, k: number) => ({ x: p.x * k, y: p.y * k });
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const offset = (center: Point, r: number, a: number) => add(center, { x: r * Math.cos(a), y: r * Math.sin(a) });
 
 function routingChain(spacing: number) {
-  const small = teeth * ringRadius / 42;
-  const center = add(rear, { x: -135 * spacing, y: -3 * spacing });
+  const { small, center, p1, p2, p3, p4 } = chainRoute(crank, rear, ringRadius, teeth, spacing);
   translate('rear-gear-position', center.x, center.y);
-  const delta = sub(crank, center);
-  const span = length(delta);
-  const along = scale(delta, 1 / span);
-  const across = { x: -along.y, y: along.x };
-  const projection = (small - ringRadius) / span;
-  const tangent = Math.sqrt(1 - projection ** 2);
-  const upper = add(scale(along, projection), scale(across, -tangent));
-  const lower = add(scale(along, projection), scale(across, tangent));
-  const p1 = add(center, scale(upper, small));
-  const p2 = add(crank, scale(upper, ringRadius));
-  const p3 = add(crank, scale(lower, ringRadius));
-  const p4 = add(center, scale(lower, small));
   const d = `M${xy(p1)}L${xy(p2)}A${ringRadius} ${ringRadius} 0 1 1 ${xy(p3)}L${xy(p4)}A${small} ${small} 0 0 1 ${xy(p1)}Z`;
   chain.setAttribute('d', d);
   chainShadow.setAttribute('d', d);
   // An integral number of links keeps the closed SVG path continuous at its seam.
   chainLength = chain.getTotalLength();
-  const linkPitch = chainLength / Math.round(chainLength / pitch);
-  chain.setAttribute('stroke-dasharray', `${linkPitch * .48} ${linkPitch * .52}`);
-  chainTravel %= chainLength;
+  chain.setAttribute('stroke-dasharray', chainDashes(chainLength, ringRadius).join(' '));
+  drive.chainTravel %= chainLength;
 }
 
-function twoBone(hip: Point, ankle: Point, thigh: number, shin: number): Point {
-  const delta = sub(ankle, hip);
-  const span = clamp(length(delta), Math.abs(thigh - shin) + .01, thigh + shin - .01);
-  const direction = scale(delta, 1 / length(delta));
-  const projection = (thigh ** 2 - shin ** 2 + span ** 2) / (2 * span);
-  const bend = Math.sqrt(Math.max(0, thigh ** 2 - projection ** 2));
-  return add(hip, add(scale(direction, projection), scale({ x: -direction.y, y: direction.x }, bend)));
-}
-
-function legPose(side: 'near' | 'far', angle: number, bob: number) {
-  const at = offset(crank, crankLength, angle);
+function drawLeg(side: 'near' | 'far', { at, hip, ankle, knee }: ReturnType<typeof riderPose>['near']) {
   const isNear = side === 'near';
-  const hip = { x: isNear ? 511 : 499, y: (isNear ? 251 : 246) + bob };
-  const ankle = add(at, { x: -7, y: -8 });
-  const knee = twoBone(hip, ankle, isNear ? 108 : 112, isNear ? 103 : 108);
   const shin = sub(ankle, knee);
   const outline = `M${xy(hip)} L${xy(knee)} Q${xy(add(knee, scale(shin, .16)))} ${xy(ankle)}`;
   for (const stroke of ['edge', 'fill', 'shine']) set(`${side}-leg-${stroke}`, 'd', outline);
@@ -118,7 +78,8 @@ function legPose(side: 'near' | 'far', angle: number, bob: number) {
 }
 
 function pose() {
-  const bob = Math.sin(phase * 2 + .4) * 2.4;
+  const { phase, wheelAngle, sprocketAngle, chainTravel, meters, time } = drive;
+  const { bob, far, near } = riderPose(crank, crankLength, phase);
   const sway = Math.sin(time * 1.31) + .7 * Math.sin(time * 2.63);
   rotate('rear-wheel-spin', wheelAngle);
   rotate('front-wheel-spin', wheelAngle);
@@ -132,8 +93,8 @@ function pose() {
   const blink = blinkTime > 4.57 ? 1 - .91 * Math.sin((blinkTime - 4.57) * Math.PI / .23) : 1;
   set('eye', 'transform', `translate(0 ${(90.5 * (1 - blink)).toFixed(2)}) scale(1 ${blink.toFixed(3)})`);
   set('lid', 'opacity', blink < .28 ? '1' : '0');
-  legPose('far', phase + Math.PI, bob);
-  legPose('near', phase, bob);
+  drawLeg('far', far);
+  drawLeg('near', near);
 
   translate('hills', -(meters * 4.3 % width), 0);
   translate('road', -(meters * (128 * tau / circumference) % width), 0);
@@ -174,29 +135,20 @@ function separationPose() {
 
 function updateGauges() {
   rpm.textContent = String(running ? cadence : 0);
-  speed.textContent = (running ? cadence / 60 * 42 / teeth * circumference * 3.6 : 0).toFixed(1);
-  distance.textContent = (meters / 1000).toFixed(2);
+  speed.textContent = (running ? speedKmh(cadence, teeth) : 0).toFixed(1);
+  distance.textContent = (drive.meters / 1000).toFixed(2);
   setting.value = `${cadence} rpm`;
 }
 
 function tick(timestamp: number) {
   frame = 0;
-  const dt = lastFrame ? Math.min((timestamp - lastFrame) / 1000, .05) : 0;
+  const dt = frameStep(lastFrame, timestamp);
   lastFrame = timestamp;
   const target = mode === 'exploded' ? 1 : 0;
-  const advance = running && mode !== 'exploded' && separation === 0;
-  if (advance) {
-    const delta = dt * cadence / 60 * tau;
-    const driven = delta * (42 / teeth);
-    phase = (phase + delta) % tau;
-    wheelAngle = (wheelAngle + driven) % tau;
-    sprocketAngle = (sprocketAngle + driven) % tau;
-    chainTravel = (chainTravel + delta * ringRadius) % chainLength;
-    meters += driven * circumference / tau;
-    time += dt;
-  }
+  const advance = driveMoving(running, mode === 'exploded', separation);
+  drive = advanceDrive(drive, dt, cadence, teeth, ringRadius, chainLength, advance);
   if (separation !== target) {
-    separation = motion.matches ? target : clamp(separation + Math.sign(target - separation) * dt / .66, 0, 1);
+    separation = nextSeparation(separation, target, dt, motion.matches);
     separationPose();
   }
   pose();
@@ -214,24 +166,18 @@ function schedule() {
 
 function setRunning(value: boolean) {
   running = value;
-  play.textContent = running ? 'Pause' : time ? 'Resume' : 'Ride';
+  play.textContent = running ? 'Pause' : drive.time ? 'Resume' : 'Ride';
   updateGauges();
   if (running) schedule();
 }
 
 function updateGear() {
   const spacing = separation ** 2 * (3 - 2 * separation);
-  if (teeth !== gears[gear]) {
-    // Align a tooth with the incoming tangent at the instant of the shift.
-    const delta = sub(crank, add(rear, { x: -135 * spacing, y: -3 * spacing }));
-    const normalAngle = Math.atan2(delta.y, delta.x) - Math.acos((gears[gear]! * ringRadius / 42 - ringRadius) / length(delta));
-    const step = tau / gears[gear]!;
-    sprocketAngle = normalAngle - Math.round((normalAngle - sprocketAngle) / step) * step;
-  }
+  if (teeth !== gears[gear]) drive = shiftDrive(drive, gears[gear]!, crank, rear, ringRadius, spacing);
   teeth = gears[gear]!;
-  node('rear-gear').innerHTML = cog(teeth, teeth * ringRadius / 42, false);
+  node('rear-gear').innerHTML = cog(teeth, rearRadius(teeth, ringRadius), false);
   routingChain(spacing);
-  ratioMark.textContent = `42 : ${teeth}  /  ${(42 / teeth).toFixed(2)} : 1  /  ${gearNames[gear]!.toUpperCase()}`;
+  ratioMark.textContent = `${frontTeeth} : ${teeth}  /  ${gearRatio(teeth).toFixed(2)} : 1  /  ${gearNames[gear]!.toUpperCase()}`;
   updateGauges();
   pose();
 }

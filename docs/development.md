@@ -6,7 +6,7 @@ Use Node from `.nvmrc` and pnpm from `package.json` (pnpm@11.5.2). Install depen
 
 ## Checks
 
-- The runtime and build checks run through CI.
+- `pnpm test` runs the numerical [mechanics tests](mechanics.md).
 
 CI validates the compiled HTML, repository-relative entry assets, Advent badge and social preview. Browser checks use Playwright 1.58.2 and the hosted Ubuntu Chrome build (the runner version is logged) at the GitHub Pages repository subpath. Basic checks use a desktop viewport.
 
